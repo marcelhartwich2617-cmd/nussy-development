@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <title>Team-Zeiterfassung | Nussy Development</title>
+    <link rel="icon" type="image/svg+xml" href="/logo/logo-icon.svg" />
+    <link rel="stylesheet" href="/css/team.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/"><img src="/logo/logo-icon.svg" alt="" /><span>Nussy Development</span></a>
+      <div class="bar-right" id="barRight" hidden>
+        <span id="who"></span>
+        <button class="btn ghost" id="logout">Abmelden</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Login / Registrierung -->
+      <section id="auth" class="card narrow" hidden>
+        <h1>Team-Login</h1>
+        <p class="muted">Melde dich an, um deine Arbeitszeit zu erfassen.</p>
+        <div class="tabs">
+          <button class="tab active" data-mode="login">Anmelden</button>
+          <button class="tab" data-mode="signup">Registrieren</button>
+        </div>
+        <form id="authForm">
+          <label id="nameRow" hidden>Name<input id="fullName" autocomplete="name" /></label>
+          <label>E-Mail<input id="email" type="email" required autocomplete="email" /></label>
+          <label>Passwort<input id="password" type="password" required minlength="8" autocomplete="current-password" /></label>
+          <button class="btn primary" id="authBtn" type="submit">Anmelden</button>
+          <p class="msg" id="authMsg" role="alert"></p>
+        </form>
+      </section>
+
+      <!-- Warten auf Freischaltung -->
+      <section id="pending" class="card narrow" hidden>
+        <h1>Fast geschafft</h1>
+        <p class="muted">Dein Konto ist angelegt, wurde aber noch nicht freigeschaltet. Sobald ein Admin dich bestätigt hat, kannst du dich hier einstempeln.</p>
+        <button class="btn" id="recheck">Erneut prüfen</button>
+      </section>
+
+      <!-- App -->
+      <section id="app" hidden>
+        <nav class="subtabs" id="subtabs">
+          <button class="subtab active" data-view="me">Meine Zeit</button>
+          <button class="subtab" data-view="team" id="teamTab" hidden>Team</button>
+        </nav>
+
+        <div id="viewMe">
+          <div class="card clock">
+            <p class="status" id="status">–</p>
+            <p class="timer" id="timer">00:00:00</p>
+            <input id="note" placeholder="Notiz (optional), z. B. woran du arbeitest" maxlength="200" />
+            <button class="btn primary big" id="toggle">Einstempeln</button>
+            <p class="msg" id="clockMsg" role="alert"></p>
+          </div>
+
+          <div class="stats">
+            <div class="card stat"><span class="muted">Heute</span><strong id="sToday">0:00</strong></div>
+            <div class="card stat"><span class="muted">Diese Woche</span><strong id="sWeek">0:00</strong></div>
+            <div class="card stat"><span class="muted">Dieser Monat</span><strong id="sMonth">0:00</strong></div>
+          </div>
+
+          <div class="card">
+            <h2>Letzte Einträge</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Datum</th><th>Von</th><th>Bis</th><th>Dauer</th><th>Notiz</th></tr></thead>
+                <tbody id="myRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewTeam" hidden>
+          <div class="card">
+            <h2>Freischaltungen</h2>
+            <div id="people"></div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <h2>Stunden pro Mitarbeiter</h2>
+              <div class="row-gap">
+                <input type="month" id="monthPick" />
+                <button class="btn ghost" id="csv">CSV exportieren</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mitarbeiter</th><th>Eingestempelt</th><th>Einträge</th><th>Gesamt</th></tr></thead>
+                <tbody id="sumRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Alle Einträge im Monat</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mitarbeiter</th><th>Datum</th><th>Von</th><th>Bis</th><th>Dauer</th><th>Notiz</th><th></th></tr></thead>
+                <tbody id="allRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/team.js"></script>
+  </body>
+</html>
