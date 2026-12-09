@@ -46,6 +46,13 @@ function addExtras(nav) {
     );
     nav.appendChild(a);
   }
+  if (!nav.querySelector(".team-link")) {
+    const t = document.createElement("a");
+    t.className = "team-link";
+    t.href = "/team.html";
+    t.textContent = "Team-Login";
+    nav.appendChild(t);
+  }
   const fb = document.querySelector(".footer-bottom");
   if (fb && !fb.querySelector(".footer-social")) {
     const d = document.createElement("div");
