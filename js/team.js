@@ -58,7 +58,7 @@ $("authForm").addEventListener("submit", async (e) => {
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name: $("fullName").value.trim() } },
+        options: { emailRedirectTo: location.origin + "/team.html", data: { full_name: $("fullName").value.trim() } },
       });
       if (error) throw error;
       if (!data.session) {
