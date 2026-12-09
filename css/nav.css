@@ -329,3 +329,22 @@ nav {
   text-decoration: none;
 }
 .footer-social a:hover { text-decoration: underline; }
+
+.team-link {
+  position: absolute;
+  top: 2rem;
+  right: 11rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--l);
+  border-radius: 999px;
+  color: var(--l);
+  font-family: var(--f-nm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.team-link:hover { background: var(--l); color: #fff; }
+@media (max-width: 760px) {
+  .team-link { display: none; }
+}

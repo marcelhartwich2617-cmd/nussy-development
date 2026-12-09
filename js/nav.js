@@ -57,8 +57,8 @@ function addExtras(nav) {
     const lg = document.createElement("div");
     lg.className = "footer-legal";
     lg.innerHTML = IS_DE
-      ? '<a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a>'
-      : '<a href="/legal-notice.html">Legal Notice</a><a href="/privacy.html">Privacy Policy</a>';
+      ? '<a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/team.html">Team-Login</a>'
+      : '<a href="/legal-notice.html">Legal Notice</a><a href="/privacy.html">Privacy Policy</a><a href="/team.html">Team Login</a>';
     fb.appendChild(lg);
   }
 }
