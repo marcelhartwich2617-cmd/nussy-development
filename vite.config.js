@@ -40,7 +40,6 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         en: resolve(__dirname, "en.html"),
         work: resolve(__dirname, "work.html"),
-        "sample-project": resolve(__dirname, "sample-project.html"),
         studio: resolve(__dirname, "studio.html"),
         contact: resolve(__dirname, "contact.html"),
         "thank-you": resolve(__dirname, "thank-you.html"),

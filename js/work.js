@@ -6,25 +6,25 @@ gsap.registerPlugin(SplitText);
 // work data
 const work = [
   {
-    name: "PRL Esports",
+    name: "Sim Racing Club",
     image: "/work/work1.jpg",
     accentColor: "#5865f2",
     ringColor: "#0f0f0f",
-    url: "/sample-project.html",
+    url: "https://simracingclub.co.uk",
   },
   {
     name: "Nussy Motorsport",
     image: "/work/work2.jpg",
     accentColor: "#0f0f0f",
     ringColor: "#5865f2",
-    url: "/sample-project.html",
+    url: "https://www.nussymotorsport.de",
   },
   {
     name: "ASPL Racing",
     image: "/work/work3.jpg",
     accentColor: "#5865f2",
     ringColor: "#0f0f0f",
-    url: "/sample-project.html",
+    url: "https://asplracing.com",
   },
 ];
 
@@ -69,7 +69,7 @@ function buildSlide(item, index, isCurrent) {
       <div class="work-slide-card">
         <div class="work-slide-img" style="background-image: url('${item.image}')"></div>
         <div class="work-slide-scrim"></div>
-        <a class="work-slide-link" href="${item.url}"></a>
+        <a class="work-slide-link" href="${item.url}" target="_blank" rel="noopener" aria-label="${item.name} öffnen"></a>
       </div>
     </div>
     <div class="work-slide-title-wrap">
