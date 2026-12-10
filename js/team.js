@@ -177,12 +177,86 @@ $("toggle").addEventListener("click", async () => {
 document.querySelectorAll(".subtab").forEach((b) =>
   b.addEventListener("click", () => {
     document.querySelectorAll(".subtab").forEach((t) => t.classList.toggle("active", t === b));
-    const team = b.dataset.view === "team";
-    $("viewMe").hidden = team;
-    $("viewTeam").hidden = !team;
-    if (team) loadTeam();
+    const view = b.dataset.view;
+    $("viewMe").hidden = view !== "me";
+    $("viewCust").hidden = view !== "cust";
+    $("viewTeam").hidden = view !== "team";
+    if (view === "cust") loadCustomers();
+    if (view === "team") loadTeam();
   }),
 );
+
+const STATUS = { lead: "Lead", call: "Discovery Call", angebot: "Angebot", gewonnen: "Gewonnen", verloren: "Verloren" };
+const eur = (n) => Number(n || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+const inRange = (d, from, to) => d && new Date(d) >= from && new Date(d) < to;
+const quote = (won, lost) => (won + lost ? Math.round((won / (won + lost)) * 100) + " %" : "–");
+const kpi = (label, value) => `<div class="card stat"><span class="muted">${label}</span><strong>${value}</strong></div>`;
+const statusSelect = (c, locked) =>
+  locked
+    ? `<span class="pill ok">${STATUS[c.status]}</span>`
+    : `<select data-cust="${c.id}" data-field="status">${Object.entries(STATUS)
+        .map(([k, v]) => `<option value="${k}"${k === c.status ? " selected" : ""}>${v}</option>`)
+        .join("")}</select>`;
+const commissionInput = (c) =>
+  `<input class="money" type="number" min="0" step="0.01" value="${Number(c.commission)}" data-cust="${c.id}" data-field="commission" />`;
+
+/* ---------- Kunden ---------- */
+let myCustomers = [];
+
+async function loadCustomers() {
+  const { data, error } = await sb
+    .from("customers")
+    .select("*")
+    .eq("owner_id", profile.id)
+    .order("created_at", { ascending: false });
+  if (error) return ($("custMsg").textContent = error.message);
+  myCustomers = data;
+  const n = new Date();
+  const from = new Date(n.getFullYear(), n.getMonth(), 1);
+  const to = new Date(n.getFullYear(), n.getMonth() + 1, 1);
+  const won = data.filter((c) => c.status === "gewonnen");
+  const wonM = won.filter((c) => inRange(c.closed_at, from, to));
+  const lost = data.filter((c) => c.status === "verloren");
+  const sum = (l) => l.reduce((s, c) => s + Number(c.commission), 0);
+  $("myKpis").innerHTML =
+    kpi("Offene Kontakte", data.length - won.length - lost.length) +
+    kpi("Gewonnen (Monat)", wonM.length) +
+    kpi("Gewonnen (gesamt)", won.length) +
+    kpi("Abschlussquote", quote(won.length, lost.length)) +
+    kpi("Provision (Monat)", eur(sum(wonM))) +
+    kpi("Provision (gesamt)", eur(sum(won)));
+  const admin = profile.role === "admin";
+  $("custRows").innerHTML =
+    data
+      .map(
+        (c) =>
+          `<tr><td>${esc(c.name)}</td><td>${statusSelect(c, !admin && c.status === "gewonnen")}</td><td>${admin ? commissionInput(c) : eur(c.commission)}</td><td>${esc(c.note)}</td></tr>`,
+      )
+      .join("") || `<tr><td colspan="4" class="muted">Noch keine Kontakte.</td></tr>`;
+}
+
+$("custForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("custMsg").textContent = "";
+  const { error } = await sb
+    .from("customers")
+    .insert({ owner_id: profile.id, name: $("custName").value.trim(), note: $("custNote").value.trim() || null });
+  if (error) return ($("custMsg").textContent = error.message);
+  e.target.reset();
+  loadCustomers();
+});
+
+async function onCustomerChange(e) {
+  const el = e.target.closest("[data-cust]");
+  if (!el) return;
+  const value = el.dataset.field === "commission" ? Math.max(0, Number(el.value) || 0) : el.value;
+  const { error } = await sb.from("customers").update({ [el.dataset.field]: value }).eq("id", el.dataset.cust);
+  if (error) alert(error.message);
+  if (!$("viewTeam").hidden) loadTeam();
+  else loadCustomers();
+}
+$("viewCust").addEventListener("change", onCustomerChange);
+$("viewTeam").addEventListener("change", onCustomerChange);
 
 const now0 = new Date();
 $("monthPick").value = `${now0.getFullYear()}-${String(now0.getMonth() + 1).padStart(2, "0")}`;
@@ -190,15 +264,18 @@ $("monthPick").addEventListener("change", loadTeam);
 
 let teamEntries = [];
 let people = [];
+let customers = [];
 
 async function loadTeam() {
   const [y, m] = $("monthPick").value.split("-").map(Number);
   const from = new Date(y, m - 1, 1).toISOString();
   const to = new Date(y, m, 1).toISOString();
-  const [{ data: ps }, { data: es }] = await Promise.all([
+  const [{ data: ps }, { data: es }, { data: cs }] = await Promise.all([
     sb.from("profiles").select("*").order("created_at"),
     sb.from("time_entries").select("*").gte("check_in", from).lt("check_in", to).order("check_in", { ascending: false }),
+    sb.from("customers").select("*").order("created_at", { ascending: false }),
   ]);
+  customers = cs || [];
   people = ps || [];
   teamEntries = es || [];
   renderTeam();
@@ -225,15 +302,64 @@ function renderTeam() {
     })
     .join("");
 
-  const rows = people
-    .filter((p) => p.approved)
-    .map((p) => {
-      const es = teamEntries.filter((e) => e.user_id === p.id);
-      const ms = es.reduce((a, e) => a + entryMs(e), 0);
-      const on = es.some((e) => !e.check_out);
-      return `<tr><td>${esc(p.full_name || p.email)}</td><td>${on ? "ja" : "–"}</td><td>${es.length}</td><td><strong>${fmtDur(ms)} h</strong></td></tr>`;
-    });
-  $("sumRows").innerHTML = rows.join("") || `<tr><td colspan="4" class="muted">Keine Mitarbeiter.</td></tr>`;
+  const [y, m] = $("monthPick").value.split("-").map(Number);
+  const from = new Date(y, m - 1, 1);
+  const to = new Date(y, m, 1);
+  const sum = (l) => l.reduce((a, c) => a + Number(c.commission), 0);
+  const wonM = customers.filter((c) => c.status === "gewonnen" && inRange(c.closed_at, from, to));
+  const lostM = customers.filter((c) => c.status === "verloren" && inRange(c.closed_at, from, to));
+  const newM = customers.filter((c) => inRange(c.created_at, from, to));
+  const open = customers.filter((c) => !["gewonnen", "verloren"].includes(c.status));
+  const hoursMs = teamEntries.reduce((a, x) => a + entryMs(x), 0);
+
+  $("teamKpis").innerHTML =
+    kpi("Gewonnene Kunden", wonM.length) +
+    kpi("Provision", eur(sum(wonM))) +
+    kpi("Abschlussquote", quote(wonM.length, lostM.length)) +
+    kpi("Neue Kontakte", newM.length) +
+    kpi("Offene Pipeline", open.length) +
+    kpi("Teamstunden", fmtDur(hoursMs));
+
+  $("sumRows").innerHTML =
+    people
+      .filter((p) => p.approved)
+      .map((p) => {
+        const mine = (l) => l.filter((c) => c.owner_id === p.id);
+        const es = teamEntries.filter((x) => x.user_id === p.id);
+        const ms = es.reduce((a, x) => a + entryMs(x), 0);
+        const on = es.some((x) => !x.check_out);
+        return { won: mine(wonM).length, html: `<tr><td>${esc(p.full_name || p.email)}${on ? '<span class="pill ok">eingestempelt</span>' : ""}</td><td>${fmtDur(ms)} h</td><td>${mine(newM).length}</td><td><strong>${mine(wonM).length}</strong></td><td>${quote(mine(wonM).length, mine(lostM).length)}</td><td>${eur(sum(mine(wonM)))}</td></tr>` };
+      })
+      .sort((a, b) => b.won - a.won)
+      .map((r) => r.html)
+      .join("") || `<tr><td colspan="6" class="muted">Keine Mitarbeiter.</td></tr>`;
+
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const a = new Date(y, m - 6 + i, 1);
+    const b = new Date(y, m - 5 + i, 1);
+    const l = customers.filter((c) => c.status === "gewonnen" && inRange(c.closed_at, a, b));
+    return { label: a.toLocaleDateString("de-DE", { month: "short" }), n: l.length, money: sum(l) };
+  });
+  const max = Math.max(1, ...months.map((x) => x.n));
+  $("chart").innerHTML = months
+    .map((x) => `<div class="col"><span>${x.n}</span><div class="bar-fill" style="height:${Math.round((x.n / max) * 100)}px"></div><small>${x.label}</small><small class="muted">${eur(x.money)}</small></div>`)
+    .join("");
+
+  const total = Math.max(1, customers.length);
+  $("pipeline").innerHTML = Object.entries(STATUS)
+    .map(([k, v]) => {
+      const n = customers.filter((c) => c.status === k).length;
+      return `<div class="pipe"><span>${v}</span><div><i style="width:${(n / total) * 100}%"></i></div><b>${n}</b></div>`;
+    })
+    .join("");
+
+  $("teamCustRows").innerHTML =
+    customers
+      .map(
+        (c) =>
+          `<tr><td>${esc(nameOf(c.owner_id))}</td><td>${esc(c.name)}</td><td>${statusSelect(c, false)}</td><td>${commissionInput(c)}</td><td>${esc(c.note)}</td><td><button class="btn ghost danger" data-act="delCust" data-id="${c.id}">Löschen</button></td></tr>`,
+      )
+      .join("") || `<tr><td colspan="6" class="muted">Noch keine Kunden.</td></tr>`;
 
   $("allRows").innerHTML =
     teamEntries
@@ -250,6 +376,9 @@ $("viewTeam").addEventListener("click", async (e) => {
   const { act, id } = b.dataset;
   if (act === "approve" || act === "revoke") {
     await sb.from("profiles").update({ approved: act === "approve" }).eq("id", id);
+  } else if (act === "delCust") {
+    if (!confirm("Diesen Kunden wirklich löschen?")) return;
+    await sb.from("customers").delete().eq("id", id);
   } else if (act === "del") {
     if (!confirm("Diesen Zeiteintrag wirklich löschen?")) return;
     await sb.from("time_entries").delete().eq("id", id);
@@ -257,8 +386,37 @@ $("viewTeam").addEventListener("click", async (e) => {
   loadTeam();
 });
 
+function downloadCsv(rows, name) {
+  const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("csvCust").addEventListener("click", () => {
+  // Zellen mit fuehrendem = + - @ nicht als Formel ausfuehren lassen
+  const q = (s) => `"${String(s ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const lines = [["Mitarbeiter", "Kunde", "Status", "Provision EUR", "Angelegt", "Abgeschlossen", "Notiz"].join(";")];
+  for (const c of customers) {
+    lines.push(
+      [
+        q(nameOf(c.owner_id)),
+        q(c.name),
+        STATUS[c.status],
+        Number(c.commission).toFixed(2).replace(".", ","),
+        new Date(c.created_at).toLocaleDateString("de-DE"),
+        c.closed_at ? new Date(c.closed_at).toLocaleDateString("de-DE") : "",
+        q(c.note),
+      ].join(";"),
+    );
+  }
+  downloadCsv(lines, "kunden.csv");
+});
+
 $("csv").addEventListener("click", () => {
-  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const q = (s) => `"${String(s ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
   const lines = [["Mitarbeiter", "Datum", "Von", "Bis", "Stunden", "Notiz"].join(";")];
   for (const e of [...teamEntries].reverse()) {
     lines.push(

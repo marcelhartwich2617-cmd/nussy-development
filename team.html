@@ -47,6 +47,7 @@
       <section id="app" hidden>
         <nav class="subtabs" id="subtabs">
           <button class="subtab active" data-view="me">Meine Zeit</button>
+          <button class="subtab" data-view="cust">Kunden</button>
           <button class="subtab" data-view="team" id="teamTab" hidden>Team</button>
         </nav>
 
@@ -76,24 +77,71 @@
           </div>
         </div>
 
+        <div id="viewCust" hidden>
+          <div class="kpis" id="myKpis"></div>
+          <div class="card">
+            <h2>Neuer Kontakt</h2>
+            <form id="custForm" class="cust-form">
+              <input id="custName" placeholder="Firma / Name" maxlength="120" required />
+              <input id="custNote" placeholder="Notiz (optional)" maxlength="500" />
+              <button class="btn primary" type="submit">Hinzufügen</button>
+            </form>
+            <p class="msg" id="custMsg" role="alert"></p>
+          </div>
+          <div class="card">
+            <h2>Meine Kunden</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kunde</th><th>Status</th><th>Provision</th><th>Notiz</th></tr></thead>
+                <tbody id="custRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div id="viewTeam" hidden>
           <div class="card">
             <h2>Freischaltungen</h2>
             <div id="people"></div>
           </div>
 
-          <div class="card">
-            <div class="row-between">
-              <h2>Stunden pro Mitarbeiter</h2>
-              <div class="row-gap">
-                <input type="month" id="monthPick" />
-                <button class="btn ghost" id="csv">CSV exportieren</button>
-              </div>
+          <div class="card row-between">
+            <h2>Monat</h2>
+            <div class="row-gap">
+              <input type="month" id="monthPick" />
+              <button class="btn ghost" id="csv">Stunden (CSV)</button>
+              <button class="btn ghost" id="csvCust">Kunden (CSV)</button>
             </div>
+          </div>
+
+          <div class="kpis" id="teamKpis"></div>
+
+          <div class="card">
+            <h2>Leistung pro Mitarbeiter</h2>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Mitarbeiter</th><th>Eingestempelt</th><th>Einträge</th><th>Gesamt</th></tr></thead>
+                <thead><tr><th>Mitarbeiter</th><th>Stunden</th><th>Neue Kontakte</th><th>Gewonnen</th><th>Quote</th><th>Provision</th></tr></thead>
                 <tbody id="sumRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Gewonnene Kunden, letzte 6 Monate</h2>
+            <div class="chart" id="chart"></div>
+          </div>
+
+          <div class="card">
+            <h2>Pipeline</h2>
+            <div id="pipeline"></div>
+          </div>
+
+          <div class="card">
+            <h2>Alle Kunden</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mitarbeiter</th><th>Kunde</th><th>Status</th><th>Provision €</th><th>Notiz</th><th></th></tr></thead>
+                <tbody id="teamCustRows"></tbody>
               </table>
             </div>
           </div>

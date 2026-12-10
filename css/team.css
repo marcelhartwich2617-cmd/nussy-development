@@ -81,3 +81,26 @@ th { color: var(--muted); font-weight: 500; }
   .stats { grid-template-columns: 1fr; }
   .stat { display: flex; justify-content: space-between; align-items: center; text-align: left; }
 }
+
+select, input.money {
+  font: inherit; color: #fff; background: #101010; border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px;
+}
+input.money { width: 110px; margin: 0; }
+.cust-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+.cust-form input { margin: 0; }
+.cust-form .btn { width: auto; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.chart { display: flex; gap: 12px; align-items: flex-end; min-height: 160px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-size: 13px; }
+.bar-fill { width: 100%; max-width: 48px; min-height: 3px; background: var(--l); border-radius: 6px 6px 0 0; }
+.pipe { display: grid; grid-template-columns: 120px 1fr 32px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.pipe div { height: 10px; background: #262626; border-radius: 99px; overflow: hidden; }
+.pipe i { display: block; height: 100%; background: var(--l); }
+.pipe b { text-align: right; }
+@media (max-width: 640px) {
+  .cust-form { grid-template-columns: 1fr; }
+  .cust-form .btn { width: 100%; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpis .stat { display: block; text-align: center; }
+}
