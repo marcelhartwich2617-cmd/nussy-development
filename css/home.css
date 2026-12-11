@@ -1,3 +1,4 @@
+@import "@fontsource/caveat/700.css";
 .hero {
   position: relative;
   display: flex;
@@ -592,12 +593,36 @@ a.project-card:hover {
 }
 .intro-video-cap { margin-top: 0.8rem; text-align: center; font-size: 0.85rem; }
 
-/* meet us */
-.meet { position: relative; padding: 6rem 0; text-align: center; }
-.meet h3 { margin-bottom: 3rem; }
-.meet-grid { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
-.meet-card { margin: 0; width: min(320px, 100%); }
-.meet-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; cursor: auto; }
-.meet-card figcaption { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1rem; }
-.meet-card strong { font-size: 1.35rem; }
-.meet-card span { color: var(--l); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; }
+/* meet us: kleine Karteikarten mit Unterschrift */
+.meet { position: relative; padding: 5rem 0; text-align: center; }
+.meet h3 { margin-bottom: 2.5rem; }
+.meet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 230px)); justify-content: center; gap: 2rem; }
+.meet-card {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.9rem;
+  border-radius: 8px;
+  color: #17171c;
+  background: linear-gradient(#e5636b, #e5636b) 0 2.1rem / 100% 2px no-repeat, #fbf8ef;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  transform: rotate(-2deg);
+}
+.meet-card:nth-child(even) { transform: rotate(2deg); }
+.meet-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; margin-top: 1.9rem; }
+.meet-card figcaption {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  padding-top: 0.6rem;
+}
+.meet-card .meet-sign {
+  font-family: "Caveat", cursive; font-weight: 700; font-size: 1.9rem; line-height: 1.1;
+  color: #1f2a7a; transform: rotate(-3deg); text-transform: none;
+}
+.meet-card figcaption span {
+  width: 100%; padding-top: 0.45rem; border-top: 1px solid #b9c6de;
+  font-family: var(--f-nm); font-weight: 700; font-size: 0.7rem; line-height: 1.4; text-transform: uppercase; color: #4a4a55;
+}
+@media (max-width: 600px) {
+  .meet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  .meet-card { padding: 0.5rem 0.5rem 0.65rem; }
+  .meet-card .meet-sign { font-size: 1.4rem; }
+  .meet-card figcaption span { font-size: 0.6rem; }
+}

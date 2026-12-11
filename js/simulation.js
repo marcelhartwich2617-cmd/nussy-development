@@ -611,7 +611,7 @@ function updateVideoMask() {
   const holes = [];
   const vh = window.innerHeight;
   const vw = window.innerWidth;
-  document.querySelectorAll("video, .meet-card img").forEach((v) => {
+  document.querySelectorAll("video, .meet-card").forEach((v) => {
     const r = v.getBoundingClientRect();
     if (r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) {
       holes.push(
