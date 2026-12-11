@@ -100,7 +100,10 @@ async function boot() {
     show("pending");
     return;
   }
-  $("teamTab").hidden = p.role !== "admin";
+  const isAdmin = p.role === "admin";
+  $("teamTab").hidden = !isAdmin && !p.team_view;
+  // Team-Ansicht ohne Admin-Rechte: nur lesen (Schreibrechte sperrt zusaetzlich die Datenbank)
+  document.querySelectorAll("[data-admin]").forEach((el) => (el.hidden = !isAdmin));
   show("app");
   await loadMine();
 }
@@ -287,6 +290,7 @@ const nameOf = (id) => {
 };
 
 function renderTeam() {
+  const admin = profile.role === "admin";
   $("people").innerHTML = people
     .map((p) => {
       const self = p.id === profile.id;
@@ -294,6 +298,10 @@ function renderTeam() {
         self
           ? ""
           : `<div class="row-gap">${
+              p.approved && p.role !== "admin"
+                ? `<button class="btn ghost" data-act="${p.team_view ? "hideTeam" : "showTeam"}" data-id="${p.id}">${p.team_view ? "Team-Ansicht entziehen" : "Team-Ansicht erlauben"}</button>`
+                : ""
+            }${
               p.approved
                 ? `<button class="btn ghost danger" data-act="revoke" data-id="${p.id}">Sperren</button>`
                 : `<button class="btn" data-act="approve" data-id="${p.id}">Freischalten</button>`
@@ -357,7 +365,7 @@ function renderTeam() {
     customers
       .map(
         (c) =>
-          `<tr><td>${esc(nameOf(c.owner_id))}</td><td>${esc(c.name)}</td><td>${statusSelect(c, false)}</td><td>${commissionInput(c)}</td><td>${esc(c.note)}</td><td><button class="btn ghost danger" data-act="delCust" data-id="${c.id}">Löschen</button></td></tr>`,
+          `<tr><td>${esc(nameOf(c.owner_id))}</td><td>${esc(c.name)}</td><td>${statusSelect(c, !admin)}</td><td>${admin ? commissionInput(c) : eur(c.commission)}</td><td>${esc(c.note)}</td><td>${admin ? `<button class="btn ghost danger" data-act="delCust" data-id="${c.id}">Löschen</button>` : ""}</td></tr>`,
       )
       .join("") || `<tr><td colspan="6" class="muted">Noch keine Kunden.</td></tr>`;
 
@@ -365,7 +373,7 @@ function renderTeam() {
     teamEntries
       .map(
         (e) =>
-          `<tr><td>${esc(nameOf(e.user_id))}</td><td>${fmtDate(e.check_in)}</td><td>${fmtTime(e.check_in)}</td><td>${e.check_out ? fmtTime(e.check_out) : "läuft…"}</td><td>${fmtDur(entryMs(e))} h</td><td>${esc(e.note)}</td><td><button class="btn ghost danger" data-act="del" data-id="${e.id}">Löschen</button></td></tr>`,
+          `<tr><td>${esc(nameOf(e.user_id))}</td><td>${fmtDate(e.check_in)}</td><td>${fmtTime(e.check_in)}</td><td>${e.check_out ? fmtTime(e.check_out) : "läuft…"}</td><td>${fmtDur(entryMs(e))} h</td><td>${esc(e.note)}</td><td>${admin ? `<button class="btn ghost danger" data-act="del" data-id="${e.id}">Löschen</button>` : ""}</td></tr>`,
       )
       .join("") || `<tr><td colspan="7" class="muted">Keine Einträge in diesem Monat.</td></tr>`;
 }
@@ -376,6 +384,8 @@ $("viewTeam").addEventListener("click", async (e) => {
   const { act, id } = b.dataset;
   if (act === "approve" || act === "revoke") {
     await sb.from("profiles").update({ approved: act === "approve" }).eq("id", id);
+  } else if (act === "showTeam" || act === "hideTeam") {
+    await sb.from("profiles").update({ team_view: act === "showTeam" }).eq("id", id);
   } else if (act === "delCust") {
     if (!confirm("Diesen Kunden wirklich löschen?")) return;
     await sb.from("customers").delete().eq("id", id);
