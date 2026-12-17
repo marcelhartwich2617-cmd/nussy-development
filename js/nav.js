@@ -499,3 +499,20 @@ if (document.readyState === "loading") {
 } else {
   initMenu();
 }
+
+/* SRC-Rabattaktion: auffälliger Hinweis auf den Startseiten */
+(function srcPromo() {
+  const p = location.pathname.replace(/\/index\.html$/, "/");
+  if (p !== "/" && p !== "/en.html") return;
+  if (sessionStorage.getItem("src-promo-closed")) return;
+  const box = document.createElement("div");
+  box.className = "src-promo";
+  box.innerHTML = `<a href="/src.html"><span class="src-promo-badge">SRC</span><span>${
+    IS_DE ? "SRC-Mitglieder: 50% Rabatt – Code einlösen" : "SRC members: 50% off – redeem your code"
+  }</span><span aria-hidden="true">→</span></a><button type="button" aria-label="${IS_DE ? "Schließen" : "Close"}">×</button>`;
+  box.querySelector("button").addEventListener("click", () => {
+    sessionStorage.setItem("src-promo-closed", "1");
+    box.remove();
+  });
+  document.body.appendChild(box);
+})();
