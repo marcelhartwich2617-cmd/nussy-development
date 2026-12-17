@@ -184,7 +184,7 @@ document.querySelectorAll(".subtab").forEach((b) =>
     $("viewMe").hidden = view !== "me";
     $("viewCust").hidden = view !== "cust";
     $("viewTeam").hidden = view !== "team";
-    if (view === "cust") loadCustomers();
+    if (view === "cust") { loadCustomers(); loadSrc(); }
     if (view === "team") loadTeam();
   }),
 );
@@ -237,6 +237,37 @@ async function loadCustomers() {
       )
       .join("") || `<tr><td colspan="4" class="muted">Noch keine Kontakte.</td></tr>`;
 }
+
+const SRC_STATUS = ["neu", "kontaktiert", "gewonnen", "abgelehnt"];
+
+async function loadSrc() {
+  const { data, error } = await sb.from("src_redemptions").select("*").order("created_at", { ascending: false });
+  if (error) return ($("srcMsg").textContent = error.message);
+  const admin = profile.role === "admin";
+  $("srcCount").textContent = data.length ? "(" + data.length + ", davon " + data.filter((r) => r.status === "neu").length + " neu)" : "";
+  $("srcRows").innerHTML =
+    data
+      .map(
+        (r) =>
+          `<tr><td>${fmtDate(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.discord)}</td><td><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td><td>${esc(r.project)}</td><td><select data-src="${esc(r.id)}">${SRC_STATUS.map((s) => `<option value="${s}"${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></td><td>${admin ? `<button class="btn ghost" data-srcdel="${esc(r.id)}">Löschen</button>` : ""}</td></tr>`,
+      )
+      .join("") || `<tr><td colspan="7" class="muted">Noch keine Einlösungen.</td></tr>`;
+}
+
+$("viewCust").addEventListener("change", async (e) => {
+  const el = e.target.closest("[data-src]");
+  if (!el) return;
+  const { error } = await sb.from("src_redemptions").update({ status: el.value }).eq("id", el.dataset.src);
+  if (error) alert(error.message);
+  loadSrc();
+});
+$("viewCust").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-srcdel]");
+  if (!b || !confirm("Diese Einlösung endgültig löschen?")) return;
+  const { error } = await sb.from("src_redemptions").delete().eq("id", b.dataset.srcdel);
+  if (error) alert(error.message);
+  loadSrc();
+});
 
 $("custForm").addEventListener("submit", async (e) => {
   e.preventDefault();

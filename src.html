@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#050d24" />
+    <title>SRC-Rabatt | Nussy Development</title>
+    <link rel="icon" type="image/svg+xml" href="/logo/logo-icon.svg" />
+    <link rel="stylesheet" href="/css/src.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/"><img src="/logo/logo-icon.svg" alt="" /><span>Nussy Development</span></a>
+      <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    </header>
+
+    <main>
+      <span class="pill" data-i="pill">Exklusiv für den Sim Racing Club</span>
+      <h1>50% <em>OFF</em></h1>
+      <p class="chip" data-i="chip">Websites · Discord-Bots · Software &amp; Apps</p>
+      <p class="muted" data-i="valid">Gültig ab dem 18. Dezember 2026 · nur für SRC-Mitglieder · einmal pro Person</p>
+
+      <form id="form" class="card" novalidate>
+        <label><span data-i="code">Dein Code</span>
+          <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40" placeholder="CODE" />
+        </label>
+        <label><span data-i="name">Name</span>
+          <input id="name" autocomplete="name" required minlength="2" maxlength="120" />
+        </label>
+        <label><span data-i="discord">Discord-Name</span>
+          <input id="discord" required minlength="2" maxlength="64" placeholder="name" />
+        </label>
+        <label><span data-i="email">E-Mail</span>
+          <input id="email" type="email" autocomplete="email" required maxlength="200" />
+        </label>
+        <label><span data-i="project">Was möchtest du bauen lassen? (optional)</span>
+          <textarea id="project" rows="4" maxlength="1000"></textarea>
+        </label>
+        <button class="go" id="go" type="submit" data-i="go">Rabatt sichern</button>
+        <p class="msg" id="msg" role="alert"></p>
+        <p class="small" data-i="privacy">Wir speichern Name, Discord-Name, E-Mail und deine Nachricht nur, um dich zu deinem Projekt zu kontaktieren. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      </form>
+
+      <section id="done" class="card" hidden>
+        <h2 data-i="doneT">Code eingelöst ✔</h2>
+        <p data-i="doneP">Danke! Wir melden uns bei dir per E-Mail oder Discord, um dein Projekt zu besprechen. Der Rabatt von 50% gilt für dein Projekt, der Umfang und Preis werden schriftlich festgehalten.</p>
+        <a class="go link" href="https://calendly.com/marcelhartwich2617/30min" data-i="call">Discovery Call buchen</a>
+      </section>
+    </main>
+
+    <script type="module" src="/js/src.js"></script>
+  </body>
+</html>

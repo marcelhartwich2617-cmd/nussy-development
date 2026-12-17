@@ -51,6 +51,7 @@ export default defineConfig({
         "legal-notice": resolve(__dirname, "legal-notice.html"),
         privacy: resolve(__dirname, "privacy.html"),
         team: resolve(__dirname, "team.html"),
+        src: resolve(__dirname, "src.html"),
       },
     },
     assetsInclude: [
