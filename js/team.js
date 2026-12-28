@@ -335,7 +335,7 @@ function renderTeam() {
             }${
               p.approved
                 ? `<button class="btn ghost danger" data-act="revoke" data-id="${p.id}">Sperren</button>`
-                : `<button class="btn" data-act="approve" data-id="${p.id}">Freischalten</button>`
+                : `<button class="btn" data-act="approve" data-id="${p.id}">Freischalten</button><button class="btn ghost danger" data-act="reject" data-id="${p.id}">Ablehnen</button>`
             }</div>`
       }</div>`;
     })
@@ -415,6 +415,11 @@ $("viewTeam").addEventListener("click", async (e) => {
   const { act, id } = b.dataset;
   if (act === "approve" || act === "revoke") {
     await sb.from("profiles").update({ approved: act === "approve" }).eq("id", id);
+  } else if (act === "reject") {
+    if (!confirm("Anfrage von " + nameOf(id) + " ablehnen und aus der Liste entfernen?")) return;
+    const { data, error } = await sb.from("profiles").delete().eq("id", id).select();
+    if (error) alert(error.message);
+    else if (!data.length) alert("Nicht entfernt: Zu diesem Konto gibt es schon Zeiten oder Kunden. Es bleibt gesperrt.");
   } else if (act === "showTeam" || act === "hideTeam") {
     await sb.from("profiles").update({ team_view: act === "showTeam" }).eq("id", id);
   } else if (act === "delCust") {
